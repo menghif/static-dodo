@@ -18,8 +18,13 @@
     "url": "git+https://github.com/menghif/static-dodo.git"
   },
   "packageManager": "pnpm@12.11.2",
+  "files": [
+    "static-dodo.js",
+    "lib/",
+    "!lib/*.test.js"
+  ],
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "prettier": "pnpx prettier --write .",

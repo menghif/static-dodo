@@ -17,7 +17,7 @@ The [highlight.js theme](https://github.com/highlightjs/highlight.js/tree/main/s
 
 Requirements to install and run:
 
-- LTS version of [NodeJS](https://nodejs.org/en/)
+- [Node.js](https://nodejs.org/en/) 24 or later
 - [pnpm](https://pnpm.io)
 
 ## Installation
