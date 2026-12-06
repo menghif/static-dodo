@@ -4,6 +4,7 @@ import os from "os";
 import path from "path";
 import process from "process";
 import { fileURLToPath, pathToFileURL } from "url";
+import { getThemeUrl } from "./lib/theme.js";
 
 const scriptPath = fileURLToPath(new URL("./static-dodo.js", import.meta.url));
 
@@ -191,6 +192,65 @@ describe("processing input", () => {
     expect(output).toContain(
       '<link rel="stylesheet" href="https://example.com/style.css">',
     );
+  });
+
+  test("links the github highlight theme by default", async () => {
+    fs.writeFileSync(path.join(tmpDir, "file.txt"), "My Title\n\nBody text.");
+
+    await runCli(["--input", "file.txt"]);
+
+    const output = fs.readFileSync(
+      path.join(tmpDir, "dist", "file.html"),
+      "utf-8",
+    );
+    expect(output).toContain(getThemeUrl("github"));
+  });
+
+  test.each(["--theme", "-t"])(
+    "applies the %s option to the generated file",
+    async (option) => {
+      fs.writeFileSync(path.join(tmpDir, "file.txt"), "My Title\n\nBody text.");
+
+      await runCli(["--input", "file.txt", option, "github-dark"]);
+
+      const output = fs.readFileSync(
+        path.join(tmpDir, "dist", "file.html"),
+        "utf-8",
+      );
+      expect(output).toContain(getThemeUrl("github-dark"));
+      expect(output).not.toContain(getThemeUrl("github"));
+    },
+  );
+
+  test("exits -1 on an unknown theme and leaves ./dist untouched", async () => {
+    fs.mkdirSync(path.join(tmpDir, "dist"));
+    fs.writeFileSync(path.join(tmpDir, "dist", "keep.html"), "keep");
+    fs.writeFileSync(path.join(tmpDir, "file.txt"), "My Title\n\nBody text.");
+
+    await expect(
+      runCli(["--input", "file.txt", "--theme", "not-a-theme"]),
+    ).rejects.toThrow("process.exit: -1");
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Theme 'not-a-theme' not found."),
+    );
+    expect(fs.existsSync(path.join(tmpDir, "dist", "keep.html"))).toBe(true);
+  });
+
+  test("--config applies its own theme", async () => {
+    fs.writeFileSync(path.join(tmpDir, "file.txt"), "My Title\n\nBody text.");
+    fs.writeFileSync(
+      path.join(tmpDir, "config.json"),
+      JSON.stringify({ input: "file.txt", theme: "nord" }),
+    );
+
+    await runCli(["--config", "config.json"]);
+
+    const output = fs.readFileSync(
+      path.join(tmpDir, "dist", "file.html"),
+      "utf-8",
+    );
+    expect(output).toContain(getThemeUrl("nord"));
   });
 
   test("does nothing but still succeeds when no files match in the input directory", async () => {

@@ -8,13 +8,15 @@ import { getHelp } from "./lib/help.js";
 import { parseConfigFile } from "./lib/config.js";
 import { parseInput } from "./lib/input.js";
 import { processFile } from "./lib/processFile.js";
+import { isValidTheme } from "./lib/theme.js";
 
 const argv = minimist(process.argv.slice(2), {
-  string: ["input", "stylesheet", "config"],
+  string: ["input", "stylesheet", "theme", "config"],
   boolean: ["version", "help"],
   alias: {
     i: "input",
     s: "stylesheet",
+    t: "theme",
     c: "config",
     v: "version",
     h: "help",
@@ -50,13 +52,21 @@ if (!argv.input && !argv.config) {
 }
 
 if (argv.config) {
-  const { input, stylesheet } = parseConfigFile(argv.config);
+  const { input, stylesheet, theme } = parseConfigFile(argv.config);
   argv.input = input;
   argv.stylesheet = stylesheet;
+  argv.theme = theme;
 }
 
 if (!fs.existsSync(argv.input)) {
   console.error("File or directory not found!");
+  process.exit(-1);
+}
+
+if (!isValidTheme(argv.theme)) {
+  console.error(
+    `Theme '${argv.theme}' not found. Available themes: https://github.com/highlightjs/highlight.js/tree/main/src/styles`,
+  );
   process.exit(-1);
 }
 
@@ -79,6 +89,6 @@ try {
 const { files, currentDir } = parseInput(argv.input);
 if (files.length > 0) {
   files.forEach((file) => {
-    processFile(file, currentDir, argv.stylesheet);
+    processFile(file, currentDir, argv.stylesheet, argv.theme);
   });
 }

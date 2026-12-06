@@ -11,6 +11,8 @@ The fist line of the text will be used as the html title and will be placed insi
 
 A custom CSS stylesheet can be specified by using the option `-s` or `--stylesheet`.
 
+The [highlight.js theme](https://github.com/highlightjs/highlight.js/tree/main/src/styles) used for Markdown code blocks can be changed with the option `-t` or `--theme`. The default is `github`.
+
 ## Requirements
 
 Requirements to install and run:
@@ -52,6 +54,13 @@ static-dodo -i [file|folder] -s [CSS Stylesheet URL]
 static-dodo -i [file|folder] --stylesheet [CSS Stylesheet URL]
 ```
 
+Changing the code highlighting theme (themes in a subfolder include it, like `base16/dracula`):
+
+```console
+static-dodo -i [file|folder] -t github-dark
+static-dodo -i [file|folder] --theme base16/dracula
+```
+
 Using JSON file:
 
 ```console
@@ -63,7 +72,7 @@ static-dodo --config path-to-file.json
 
 You can use a JSON configuration file to pass options to `static-dodo`.
 
-The JSON file can include the options `input` and `stylesheet`.
+The JSON file can include the options `input`, `stylesheet` and `theme`.
 These options will override the ones passed in the command.
 The `input` option in the JSON is **required**.
 
@@ -72,7 +81,8 @@ The `input` option in the JSON is **required**.
 ```json
 {
   "input": "sample-file.txt",
-  "stylesheet": "https://cdn.jsdelivr.net/npm/water.css@2/out/water.css"
+  "stylesheet": "https://cdn.jsdelivr.net/npm/water.css@2/out/water.css",
+  "theme": "github-dark"
 }
 ```
 
