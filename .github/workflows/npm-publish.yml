@@ -3,6 +3,7 @@ name: Node.js Package
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -32,6 +33,7 @@ jobs:
           registry-url: https://registry.npmjs.org/
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm publish --no-git-checks --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
+      # Stages the version on npm via trusted publishing (OIDC); a maintainer
+      # approves it with 2FA on npmjs.com or with `npm stage approve <stage-id>`.
+      # pnpm has no staged publish, so this uses the npm CLI (>= 11.15.0).
+      - run: npm stage publish --provenance
